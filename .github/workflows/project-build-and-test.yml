@@ -28,6 +28,10 @@ on:
         description: Enable Turbo remote cache. Requires TURBO_TOKEN unless explicitly disabled
         default: true
         type: boolean
+      skip-read-only-pnpm-prune:
+        description: Skip pnpm store pruning when a pull request job has read-only cache access
+        default: false
+        type: boolean
       test-timeout:
         description: Time (in minutes) after wich the test job will timeout
         default: 5
@@ -102,6 +106,9 @@ on:
         description: Shared secret matching the Turbo remote cache server's TURBO_TOKEN
         required: false
 
+env:
+  WISEMEN_SKIP_READ_ONLY_PNPM_PRUNE: ${{ inputs.skip-read-only-pnpm-prune }}
+
 concurrency:
   group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: true
@@ -118,7 +125,7 @@ jobs:
         with:
           fetch-depth: 0
       - name: Scan for leaks
-        uses: wisemen-digital/devops-github-actions/.github/actions/project/check-leaks@383054673662fd772c3f4ce137323831eb3a5bd0
+        uses: wisemen-digital/devops-github-actions/.github/actions/project/check-leaks@v1
         with:
           github-access-token: ${{ github.token }}
   danger:
@@ -129,7 +136,7 @@ jobs:
     steps:
       - name: Setup Node environment
         id: setup
-        uses: wisemen-digital/devops-github-actions/.github/actions/project/setup@383054673662fd772c3f4ce137323831eb3a5bd0
+        uses: wisemen-digital/devops-github-actions/.github/actions/project/setup@v1
         with:
           apps: ${{ needs.generate-matrix.outputs.apps }}
           node-runtime: ${{ inputs.node-runtime }}
@@ -145,7 +152,7 @@ jobs:
     steps:
       - name: Validate & generate docker workflow inputs
         id: gen-matrix
-        uses: wisemen-digital/devops-github-actions/.github/actions/project/generate-matrix@383054673662fd772c3f4ce137323831eb3a5bd0
+        uses: wisemen-digital/devops-github-actions/.github/actions/project/generate-matrix@v1
         with:
           mailpit-enabled: ${{ inputs.test-mailpit-enabled }}
           mailpit-image: ${{ inputs.test-mailpit-image }}
@@ -172,7 +179,7 @@ jobs:
     steps:
       - name: Setup Node environment
         id: setup
-        uses: wisemen-digital/devops-github-actions/.github/actions/project/setup@383054673662fd772c3f4ce137323831eb3a5bd0
+        uses: wisemen-digital/devops-github-actions/.github/actions/project/setup@v1
         with:
           apps: ${{ needs.generate-matrix.outputs.apps }}
           node-runtime: ${{ inputs.node-runtime }}
@@ -223,7 +230,7 @@ jobs:
     steps:
       - name: Setup Node environment
         id: setup
-        uses: wisemen-digital/devops-github-actions/.github/actions/project/setup@383054673662fd772c3f4ce137323831eb3a5bd0
+        uses: wisemen-digital/devops-github-actions/.github/actions/project/setup@v1
         with:
           apps: ${{ needs.generate-matrix.outputs.apps }}
           node-runtime: ${{ inputs.node-runtime }}
@@ -251,7 +258,7 @@ jobs:
     steps:
       - name: Setup Node environment
         if: ${{ matrix.app.skip != true }}
-        uses: wisemen-digital/devops-github-actions/.github/actions/project/setup@383054673662fd772c3f4ce137323831eb3a5bd0
+        uses: wisemen-digital/devops-github-actions/.github/actions/project/setup@v1
         with:
           install-app: ${{ inputs.test-filtered-install && matrix.app.path || '' }}
           node-runtime: ${{ inputs.node-runtime }}
@@ -287,12 +294,12 @@ jobs:
           fi
       - name: Wait for services to be ready
         if: ${{ matrix.app.skip != true && matrix.app.health-checks != '' && matrix.app.health-checks != '[]' }}
-        uses: wisemen-digital/devops-github-actions/.github/actions/project/wait-for-services@383054673662fd772c3f4ce137323831eb3a5bd0
+        uses: wisemen-digital/devops-github-actions/.github/actions/project/wait-for-services@v1
         with:
           health-checks: ${{ toJSON(matrix.app.health-checks) }}
       - name: Run tests
         if: ${{ matrix.app.skip != true }}
-        uses: wisemen-digital/devops-github-actions/.github/actions/project/test-stack@383054673662fd772c3f4ce137323831eb3a5bd0
+        uses: wisemen-digital/devops-github-actions/.github/actions/project/test-stack@v1
         with:
           app: ${{ matrix.app.path }}
           pnpm-filter-args: '--filter ${{ matrix.app.path }}'

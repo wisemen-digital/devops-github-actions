@@ -67,7 +67,7 @@ jobs:
       node-runtime: node@24
 ```
 
-Set `cache-mode: read` on the PR job that calls `project-build-and-test.yml`. This applies to all GitHub Actions caches in the called jobs. Read-only pull request jobs restore the pnpm store and lockfile verification cache, perform a frozen install, and skip the final `pnpm store prune`. A cache miss still fetches missing packages. Writable jobs, including the default-branch warmer, prune and can save the store. Use the manual dispatch to refill an evicted archive.
+Set `cache-mode: read` on the PR job that calls `project-build-and-test.yml`. This applies to all GitHub Actions caches in the called jobs. Set `skip-read-only-pnpm-prune: true` under `with` to also skip the final `pnpm store prune` on those PR jobs. They still restore the pnpm store and lockfile verification cache and perform a frozen install. A cache miss still fetches missing packages. Writable jobs, including the default-branch warmer, prune and can save the store. Use the manual dispatch to refill an evicted archive.
 
 ## Inputs
 
@@ -76,6 +76,7 @@ Set `cache-mode: read` on the PR job that calls `project-build-and-test.yml`. Th
 | `danger-enabled` | Whether to run Danger checks (defaults to `true`) |
 | `node-runtime` | Node runtime to use, defaults to `node@lts` |
 | `turbo-cache-enabled` | Enable Turbo remote cache; requires `TURBO_TOKEN` unless set to `false` (defaults to `true`) |
+| `skip-read-only-pnpm-prune` | Skip store pruning on pull requests with effective cache mode `read` (defaults to `false`) |
 | `test-timeout` | Time in minutes after wich the test job will timeout (defaults to `5`) |
 | `test-filtered-install` | Scope each app test job's pnpm install to the root, app and workspace dependencies (defaults to `false`) |
 | `test-mssql-enabled` | Whether or not to create the MS SQL service (defaults to `false`) |

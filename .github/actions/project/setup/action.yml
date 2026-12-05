@@ -48,7 +48,7 @@ runs:
     - name: Checkout
       uses: actions/checkout@v7
     - name: Install pnpm
-      uses: wisemen-digital/devops-github-actions/.github/actions/project/pnpm-setup-v2@fa26cb6ee7ffee18fdcf79076dfcc71190d9da21
+      uses: wisemen-digital/devops-github-actions/.github/actions/project/pnpm-setup-v2@0b9bee7f09fd7ce9d94da668f4f5d131016066ad
       with:
         cache: true
         install: false

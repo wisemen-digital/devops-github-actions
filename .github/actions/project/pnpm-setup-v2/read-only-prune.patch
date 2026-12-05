@@ -1,12 +1,16 @@
 diff --git i/src/pnpm-store-prune/index.ts w/src/pnpm-store-prune/index.ts
-index 6a38a3f..f303e20 100644
+index 6a38a3f..c106912 100644
 --- i/src/pnpm-store-prune/index.ts
 +++ w/src/pnpm-store-prune/index.ts
-@@ -8,6 +8,11 @@ export function pruneStore(inputs: Inputs) {
+@@ -8,6 +8,15 @@ export function pruneStore(inputs: Inputs) {
      return
    }
  
-+  if (process.env.GITHUB_EVENT_NAME === 'pull_request' && process.env.ACTIONS_CACHE_MODE === 'read') {
++  if (
++    process.env.WISEMEN_SKIP_READ_ONLY_PNPM_PRUNE === 'true' &&
++    process.env.GITHUB_EVENT_NAME === 'pull_request' &&
++    process.env.ACTIONS_CACHE_MODE === 'read'
++  ) {
 +    console.log('Skipping pnpm store prune for a read-only pull request cache.')
 +    return
 +  }
