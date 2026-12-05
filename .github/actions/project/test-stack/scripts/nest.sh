@@ -8,6 +8,8 @@ start_log_group "Run Node tests"
 (
   JUNIT_REPORT_FILE=${APP}-test-report-junit.xml
   NODE_OPTIONS_ARRAY=(
+    "--test-reporter=$GITHUB_ACTION_PATH/scripts/benchmark-test-count.mjs"
+    --test-reporter-destination=stdout
     --test-reporter=dot
     --test-reporter-destination=stdout
   )
