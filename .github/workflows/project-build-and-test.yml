@@ -28,6 +28,10 @@ on:
         description: Enable Turbo remote cache. Requires TURBO_TOKEN unless explicitly disabled
         default: true
         type: boolean
+      skip-read-only-pnpm-prune:
+        description: Skip pnpm store pruning when a pull request job has read-only cache access
+        default: false
+        type: boolean
       test-timeout:
         description: Time (in minutes) after wich the test job will timeout
         default: 5
@@ -101,6 +105,9 @@ on:
       TURBO_TOKEN:
         description: Shared secret matching the Turbo remote cache server's TURBO_TOKEN
         required: false
+
+env:
+  WISEMEN_SKIP_READ_ONLY_PNPM_PRUNE: ${{ inputs.skip-read-only-pnpm-prune }}
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
