@@ -20,7 +20,7 @@ jobs:
     name: Warm host pnpm cache
     runs-on: ${{ vars.RUNNER_DEFAULT || 'ubuntu-latest' }}
     steps:
-      - uses: wisemen-digital/devops-github-actions/.github/actions/project/setup@v1
+      - uses: wisemen-digital/devops-github-actions/.github/actions/project/setup@b41b8b48f6eb268c8a61b04999233fea39a9e43d
         with:
           apps: '[]'
           node-runtime: ${{ inputs.node-runtime }}
@@ -33,7 +33,7 @@ jobs:
       image: ${{ inputs.test-playwright-image }}
       options: --user 1001
     steps:
-      - uses: wisemen-digital/devops-github-actions/.github/actions/project/setup@v1
+      - uses: wisemen-digital/devops-github-actions/.github/actions/project/setup@b41b8b48f6eb268c8a61b04999233fea39a9e43d
         with:
           apps: '[]'
           node-runtime: ${{ inputs.node-runtime }}
