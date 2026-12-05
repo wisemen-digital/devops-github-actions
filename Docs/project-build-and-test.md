@@ -67,7 +67,7 @@ jobs:
       node-runtime: node@24
 ```
 
-Set `cache-mode: read` on the PR job that calls `project-build-and-test.yml`. This applies to all GitHub Actions caches in the called jobs. Checks still perform a frozen install and fetch any packages missing from the store. Use the manual dispatch to refill an evicted archive.
+Set `cache-mode: read` on the PR job that calls `project-build-and-test.yml`. This applies to all GitHub Actions caches in the called jobs. Read-only pull request jobs restore the pnpm store and lockfile verification cache, perform a frozen install, and skip the final `pnpm store prune`. A cache miss still fetches missing packages. Writable jobs, including the default-branch warmer, prune and can save the store. Use the manual dispatch to refill an evicted archive.
 
 ## Inputs
 
