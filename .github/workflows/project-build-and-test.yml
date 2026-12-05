@@ -118,7 +118,7 @@ jobs:
         with:
           fetch-depth: 0
       - name: Scan for leaks
-        uses: wisemen-digital/devops-github-actions/.github/actions/project/check-leaks@b41b8b48f6eb268c8a61b04999233fea39a9e43d
+        uses: wisemen-digital/devops-github-actions/.github/actions/project/check-leaks@f89acca8cfe59e8dffb7ca46dd3f7ee291447ebf
         with:
           github-access-token: ${{ github.token }}
   danger:
@@ -129,7 +129,7 @@ jobs:
     steps:
       - name: Setup Node environment
         id: setup
-        uses: wisemen-digital/devops-github-actions/.github/actions/project/setup@b41b8b48f6eb268c8a61b04999233fea39a9e43d
+        uses: wisemen-digital/devops-github-actions/.github/actions/project/setup@f89acca8cfe59e8dffb7ca46dd3f7ee291447ebf
         with:
           apps: ${{ needs.generate-matrix.outputs.apps }}
           node-runtime: ${{ inputs.node-runtime }}
@@ -145,7 +145,7 @@ jobs:
     steps:
       - name: Validate & generate docker workflow inputs
         id: gen-matrix
-        uses: wisemen-digital/devops-github-actions/.github/actions/project/generate-matrix@b41b8b48f6eb268c8a61b04999233fea39a9e43d
+        uses: wisemen-digital/devops-github-actions/.github/actions/project/generate-matrix@f89acca8cfe59e8dffb7ca46dd3f7ee291447ebf
         with:
           mailpit-enabled: ${{ inputs.test-mailpit-enabled }}
           mailpit-image: ${{ inputs.test-mailpit-image }}
@@ -172,7 +172,7 @@ jobs:
     steps:
       - name: Setup Node environment
         id: setup
-        uses: wisemen-digital/devops-github-actions/.github/actions/project/setup@b41b8b48f6eb268c8a61b04999233fea39a9e43d
+        uses: wisemen-digital/devops-github-actions/.github/actions/project/setup@f89acca8cfe59e8dffb7ca46dd3f7ee291447ebf
         with:
           apps: ${{ needs.generate-matrix.outputs.apps }}
           node-runtime: ${{ inputs.node-runtime }}
@@ -223,7 +223,7 @@ jobs:
     steps:
       - name: Setup Node environment
         id: setup
-        uses: wisemen-digital/devops-github-actions/.github/actions/project/setup@b41b8b48f6eb268c8a61b04999233fea39a9e43d
+        uses: wisemen-digital/devops-github-actions/.github/actions/project/setup@f89acca8cfe59e8dffb7ca46dd3f7ee291447ebf
         with:
           apps: ${{ needs.generate-matrix.outputs.apps }}
           node-runtime: ${{ inputs.node-runtime }}
@@ -251,7 +251,7 @@ jobs:
     steps:
       - name: Setup Node environment
         if: ${{ matrix.app.skip != true }}
-        uses: wisemen-digital/devops-github-actions/.github/actions/project/setup@b41b8b48f6eb268c8a61b04999233fea39a9e43d
+        uses: wisemen-digital/devops-github-actions/.github/actions/project/setup@f89acca8cfe59e8dffb7ca46dd3f7ee291447ebf
         with:
           install-app: ${{ inputs.test-filtered-install && matrix.app.path || '' }}
           node-runtime: ${{ inputs.node-runtime }}
@@ -287,12 +287,12 @@ jobs:
           fi
       - name: Wait for services to be ready
         if: ${{ matrix.app.skip != true && matrix.app.health-checks != '' && matrix.app.health-checks != '[]' }}
-        uses: wisemen-digital/devops-github-actions/.github/actions/project/wait-for-services@b41b8b48f6eb268c8a61b04999233fea39a9e43d
+        uses: wisemen-digital/devops-github-actions/.github/actions/project/wait-for-services@f89acca8cfe59e8dffb7ca46dd3f7ee291447ebf
         with:
           health-checks: ${{ toJSON(matrix.app.health-checks) }}
       - name: Run tests
         if: ${{ matrix.app.skip != true }}
-        uses: wisemen-digital/devops-github-actions/.github/actions/project/test-stack@b41b8b48f6eb268c8a61b04999233fea39a9e43d
+        uses: wisemen-digital/devops-github-actions/.github/actions/project/test-stack@f89acca8cfe59e8dffb7ca46dd3f7ee291447ebf
         with:
           app: ${{ matrix.app.path }}
           pnpm-filter-args: '--filter ${{ matrix.app.path }}'
