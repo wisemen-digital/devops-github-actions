@@ -69,6 +69,32 @@ jobs:
 
 Set `cache-mode: read` on the PR job that calls `project-build-and-test.yml`. This applies to all GitHub Actions caches in the called jobs. Checks still perform a frozen install and fetch any packages missing from the store. Use the manual dispatch to refill an evicted archive.
 
+## Shared ESLint cache
+
+In repositories with a `turbo.json` the lint job does not keep an ESLint cache by default. To share one across pull requests:
+
+1. Let the `lint` script of each app write it: `eslint . --cache --cache-strategy content`. The default strategy compares modification times, which differ after every checkout.
+2. Call `project-warm-eslint-cache.yml` on a trusted push to the default branch.
+3. Set `eslint-cache-enabled: true` under the caller's `with` for `project-build-and-test.yml`.
+
+```yaml
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}
+  cancel-in-progress: true
+
+jobs:
+  warm:
+    if: github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
+    uses: wisemen-digital/devops-github-actions/.github/workflows/project-warm-eslint-cache.yml@v1
+```
+
+Pull requests only read this cache. A change to `pnpm-lock.yaml` or to a stylesheet under `apps/*/src` starts a new one, because lint plugins and the Tailwind rules depend on them. ESLint itself notices config changes. It does not notice other files that a rule reads, such as locale files: do not enable the cache if a rule relies on those.
+
 ## Variables & Secrets
 
 | Name | Description | Type | Required |
@@ -80,6 +106,7 @@ Set `cache-mode: read` on the PR job that calls `project-build-and-test.yml`. Th
 | Input | Description |
 | ----- | ----------- |
 | `danger-enabled` | Whether to run Danger checks (defaults to `true`) |
+| `eslint-cache-enabled` | Restore the shared ESLint cache in repositories with a `turbo.json` (defaults to `false`) |
 | `node-runtime` | Node runtime to use, defaults to `node@lts` |
 | `turbo-cache-enabled` | Enable Turbo remote cache; requires `TURBO_TOKEN` unless set to `false` (defaults to `true`) |
 | `test-timeout` | Time in minutes after wich the test job will timeout (defaults to `5`) |
