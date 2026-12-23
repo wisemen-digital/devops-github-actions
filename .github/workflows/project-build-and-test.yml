@@ -17,6 +17,10 @@ on:
         description: Run Danger checks
         default: true
         type: boolean
+      eslint-cache-enabled:
+        description: Restore the ESLint cache in Turbo repositories, see `project-warm-eslint-cache.yml`
+        default: false
+        type: boolean
       lint-timeout:
         description: Time (in minutes) after wich the linter job will timeout
         default: 5
@@ -185,6 +189,15 @@ jobs:
           key: ${{ runner.os }}-eslint-${{ hashFiles('**/eslint.config.js', '**/eslint.config.ts', '.eslintrc.json') }}
           restore-keys: |
             ${{ runner.os }}-eslint
+      # Keep path and key in sync with `project-warm-eslint-cache.yml`
+      - name: Restore ESLint cache (Turbo)
+        if: ${{ inputs.eslint-cache-enabled && hashFiles('turbo.json') != '' }}
+        uses: actions/cache/restore@v6
+        with:
+          path: apps/*/.eslintcache
+          key: ${{ runner.os }}-eslint-${{ hashFiles('pnpm-lock.yaml', 'apps/*/src/**/*.css') }}-${{ github.sha }}
+          restore-keys: |
+            ${{ runner.os }}-eslint-${{ hashFiles('pnpm-lock.yaml', 'apps/*/src/**/*.css') }}-
       - name: Configure Turbo remote cache
         shell: bash
         env:

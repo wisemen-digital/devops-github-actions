@@ -1,0 +1,35 @@
+---
+name: Warm ESLint cache
+
+on:
+  workflow_call:
+    inputs:
+      node-runtime:
+        description: Node runtime used by the build and test workflow
+        default: 'node@lts'
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  eslint:
+    name: Warm ESLint cache
+    runs-on: ${{ vars.RUNNER_DEFAULT || 'ubuntu-latest' }}
+    steps:
+      - uses: wisemen-digital/devops-github-actions/.github/actions/project/setup@v1
+        with:
+          apps: '[]'
+          node-runtime: ${{ inputs.node-runtime }}
+      # Keep path and key in sync with `project-build-and-test.yml`
+      - name: ESLint cache
+        uses: actions/cache@v6
+        with:
+          path: apps/*/.eslintcache
+          key: ${{ runner.os }}-eslint-${{ hashFiles('pnpm-lock.yaml', 'apps/*/src/**/*.css') }}-${{ github.sha }}
+          restore-keys: |
+            ${{ runner.os }}-eslint-${{ hashFiles('pnpm-lock.yaml', 'apps/*/src/**/*.css') }}-
+      # The PR check reports lint errors. This job only fills the cache.
+      - name: Lint
+        continue-on-error: true
+        run: pnpm lint
